@@ -5,7 +5,7 @@
   pkgs,
   ...
 }: let
-  inherit (pkgs.stdenv) isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
   # GitHub auth and commit signing
   githubKey = "${config.home.homeDirectory}/.ssh/${
     if isDarwin
@@ -170,7 +170,11 @@ in {
   };
 
   programs.bat.enable = true;
-  programs.fzf.enable = true;
+  programs.fzf = {
+    enable = true;
+    # Ctrl-R stays with atuin
+    historyWidget.command = "";
+  };
 
   programs.btop.enable = true;
   programs.yazi = {

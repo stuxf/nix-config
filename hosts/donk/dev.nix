@@ -50,6 +50,11 @@
         don't run `rebuild`; propose changes and let the owner apply them.
     '';
 
+    # 26.11 links Rust -sys crates to system libs; cua's package still targets 26.05
+    cuaDriverPkg = inputs.cua.packages.${pkgs.stdenv.hostPlatform.system}.cua-driver.overrideAttrs (old: {
+      buildInputs = old.buildInputs ++ [pkgs.zstd];
+    });
+
     # Computer use MCP server (`cua-driver mcp`); telemetry and update check off
     cuaDriver = pkgs.writeShellApplication {
       name = "cua-driver";
@@ -63,7 +68,7 @@
         )
         # NixOS sets these to turn app accessibility off; apps the driver launches need it on
         unset NO_AT_BRIDGE GTK_A11Y
-        exec ${inputs.cua.packages.${pkgs.stdenv.hostPlatform.system}.cua-driver}/bin/cua-driver "$@"
+        exec ${cuaDriverPkg}/bin/cua-driver "$@"
       '';
     };
 

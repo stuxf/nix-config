@@ -2,15 +2,15 @@
   description = "Nix configuration for air (macOS) and donk (NixOS)";
 
   inputs = {
-    # Stable Nixpkgs via FlakeHub
-    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0";
+    # Stable Nixpkgs (FlakeHub has no 26.11 yet); nix-darwin, home-manager and catppuccin must match its release
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Unstable Nixpkgs via FlakeHub
     nixpkgs-unstable.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
 
     # Stable nix-darwin via FlakeHub
     nix-darwin = {
-      url = "https://flakehub.com/f/nix-darwin/nix-darwin/0";
+      url = "https://flakehub.com/f/nix-darwin/nix-darwin/0.2611";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -22,7 +22,7 @@
 
     # home-manager via FlakeHub
     home-manager = {
-      url = "https://flakehub.com/f/nix-community/home-manager/0";
+      url = "https://flakehub.com/f/nix-community/home-manager/0.2611";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -34,7 +34,7 @@
 
     # Catppuccin theming (donk)
     catppuccin = {
-      url = "github:catppuccin/nix";
+      url = "github:catppuccin/nix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
