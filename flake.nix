@@ -2,8 +2,8 @@
   description = "Nix configuration for air (macOS) and donk (NixOS)";
 
   inputs = {
-    # Stable Nixpkgs (FlakeHub has no 26.11 yet); nix-darwin, home-manager and catppuccin must match its release
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    # Stable Nixpkgs via FlakeHub; nix-darwin, home-manager and catppuccin must match its release
+    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.2611";
 
     # Unstable Nixpkgs via FlakeHub
     nixpkgs-unstable.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
@@ -41,6 +41,12 @@
     # Cua Driver: computer use for agents (donk)
     cua = {
       url = "github:trycua/cua/cua-driver-rs-v0.36.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Rex server (donk)
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

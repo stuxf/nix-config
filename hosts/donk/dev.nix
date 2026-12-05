@@ -8,7 +8,7 @@
   # From unstable (stable lags weeks)
   nixpkgs.overlays = [
     (final: _: {
-      inherit (final.unstable) claude-code codex;
+      inherit (final.unstable) antigravity-cli claude-code codex;
     })
   ];
 
@@ -81,6 +81,7 @@
     home.file.".claude/CLAUDE.md".text = agentInstructions;
     home.file.".codex/AGENTS.md".text = agentInstructions;
     home.file.".codex-2/AGENTS.md".text = agentInstructions;
+    home.file.".gemini/GEMINI.md".text = agentInstructions;
 
     programs.bash.enable = true;
 
@@ -126,6 +127,7 @@
       zls
 
       # Agents
+      antigravity-cli
       claude-code
       codex
       codex2

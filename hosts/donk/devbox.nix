@@ -1,5 +1,6 @@
 # Always-on remote devbox
 {
+  inputs,
   pkgs,
   username,
   ...
@@ -142,6 +143,11 @@
       esac
     '';
   in {
+    imports = [inputs.rex.homeModules.default];
+
+    # Rex server for the Mac and iPhone apps (ssh://); runs while logged out via linger
+    services.rex.enable = true;
+
     programs.tmux.plugins = with pkgs.tmuxPlugins; [
       {
         plugin = resurrect;

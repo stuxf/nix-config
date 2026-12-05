@@ -92,6 +92,7 @@
 
       # Terminal
       "ghostty"
+      "rex-app"
 
       # Text editor
       "coteditor"
