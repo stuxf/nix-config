@@ -18,7 +18,8 @@
           local main="" pid profile
           for pid in $(pgrep -x ChatGPT); do
             if grep -qa -- '--type=' "/proc/$pid/cmdline"; then continue; fi
-            profile=$(tr '\0' '\n' < "/proc/$pid/cmdline" | sed -n 's/^--user-data-dir=//p')
+            # Electron rewrites its argv into one space-joined string
+            profile=$(tr '\0' ' ' < "/proc/$pid/cmdline" | sed -n 's/.*--user-data-dir=\([^ ]*\).*/\1/p')
             if [ "$profile" = "$3" ]; then main=$pid; break; fi
           done
           if [ -z "$main" ]; then echo "$1 not running"; return 0; fi

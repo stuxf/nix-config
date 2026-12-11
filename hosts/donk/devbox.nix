@@ -26,6 +26,10 @@
 
   networking.networkmanager.wifi.powersave = false;
   networking.networkmanager.settings.main.autoconnect-retries-default = 0;
+  # Not the router's DNS, on every network
+  networking.networkmanager.settings."global-dns-domain-*".servers = "1.1.1.1,1.0.0.1,2606:4700:4700::1111,2606:4700:4700::1001";
+  # resolvconf restarts it on every DNS change
+  systemd.services.nscd.startLimitIntervalSec = 0;
 
   # Reboot if the kernel hangs
   systemd.settings.Manager = {
@@ -99,7 +103,7 @@
         pid=''${d#/proc/}
         mapfile -d "" -t argv < "$d/cmdline" 2>/dev/null || continue
         [ ''${#argv[@]} -gt 0 ] || continue
-        name=''${argv[0]##*/}; sid=""; tool=""
+        name=''${argv[0]##*/}; sid=""; tool=""; home=""
         case "$name" in
           claude | .claude-wrapped)
             tool=claude
@@ -107,13 +111,14 @@
           codex | .codex-wrapped)
             case "''${argv[1]:-}" in "" | -* | resume) ;; *) continue ;; esac
             tool=codex
+            home=$(tr '\0' '\n' < "$d/environ" 2>/dev/null | sed -n 's/^CODEX_HOME=//p')
             sid=$(for f in "$d"/fd/*; do readlink "$f"; done 2>/dev/null |
               grep -o 'rollout-.*-[0-9a-f-]\{36\}\.jsonl$' | tail -1 |
               grep -o '[0-9a-f-]\{36\}\.jsonl$' | sed 's/\.jsonl$//') ;;
           *) continue ;;
         esac
         p=$(pane_of "$pid"); [ -n "$p" ] || continue
-        printf '%s\t%s\t%s\t%s\n' "$p" "$tool" "$sid" "$(keep "$tool" "''${argv[@]:1}")" >> "$tmp"
+        printf '%s\t%s\t%s\t%s\t%s\n' "$p" "$tool" "$sid" "$(keep "$tool" "''${argv[@]:1}")" "$home" >> "$tmp"
       done
       mv "$tmp" "$dir/panes.tsv"
     '';
@@ -123,8 +128,9 @@
       tool=$1
       dir=$(${tmux} show -gqv @agents-state-dir); dir=''${dir:-$HOME/.local/state/tmux-agents}
       me=$(${tmux} display -p -t "$TMUX_PANE" '#{session_name}:#{window_index}.#{pane_index}')
-      IFS=$'\t' read -r _ _ sid flags < <(${pkgs.gawk}/bin/awk -F'\t' -v p="$me" -v t="$tool" \
-        '$1 == p && $2 == t' "$dir/panes.tsv" 2>/dev/null | tail -1)
+      # one field per line: read with IFS=tab would merge empty fields
+      { read -r sid; read -r flags; read -r home; } < <(${pkgs.gawk}/bin/awk -F'\t' -v p="$me" -v t="$tool" \
+        '$1 == p && $2 == t {r = $3 "\n" $4 "\n" $5} END {print r}' "$dir/panes.tsv" 2>/dev/null)
       case "$tool" in
         claude)
           if [ -n "''${sid:-}" ]; then
@@ -138,6 +144,9 @@
           fi
           exec claude --allow-dangerously-skip-permissions --continue ;;
         codex)
+          if [ -n "$home" ]; then export CODEX_HOME=$home; fi
+          # Codex exits if it can't reach its backend on startup
+          until ${pkgs.curl}/bin/curl -so /dev/null -m 5 https://chatgpt.com; do echo "Waiting for network"; sleep 10; done
           if [ -n "''${sid:-}" ]; then exec codex resume $flags "$sid"; fi
           exec codex resume --last ;;
       esac
