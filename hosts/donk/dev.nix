@@ -8,9 +8,37 @@
   # From unstable (stable lags weeks)
   nixpkgs.overlays = [
     (final: _: {
-      inherit (final.unstable) antigravity-cli claude-code codex;
+      # Pinned to Anthropic's latest until nixpkgs catches up: pkgs/claude-code/update.sh
+      claude-code = final.unstable.claude-code.override {
+        manifest = final.lib.importJSON ../../pkgs/claude-code/manifest.json;
+      };
+      # Pinned to Google's latest until nixpkgs catches up: pkgs/antigravity-cli/update.sh
+      antigravity-cli = final.unstable.antigravity-cli.overrideAttrs (old: {
+        passthru = old.passthru // {sources = final.lib.importJSON ../../pkgs/antigravity-cli/sources.json;};
+      });
+      # The ChatGPT app's: nixpkgs' lags releases
+      codex =
+        final.runCommand "codex-${final.chatgpt.version}" {
+          nativeBuildInputs = [final.installShellFiles];
+          meta.mainProgram = "codex";
+        } ''
+          r=${final.chatgpt}/lib/chatgpt/resources
+          mkdir -p $out/bin
+          ln -s $r/codex $r/codex-code-mode-host $out/bin/
+          export HOME=$TMPDIR
+          installShellCompletion --cmd codex \
+            --bash <($out/bin/codex completion bash) \
+            --fish <($out/bin/codex completion fish) \
+            --zsh <($out/bin/codex completion zsh)
+        '';
     })
   ];
+
+  # Its background server needs a package layout the app's codex doesn't ship
+  environment.etc."codex/config.toml".text = ''
+    [features]
+    daemon_auto_start = false
+  '';
 
   programs.nix-ld.enable = true;
   # /bin and /usr/bin show everything on PATH, for scripts hard-coding /bin/bash etc.

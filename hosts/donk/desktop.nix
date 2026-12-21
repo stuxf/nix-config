@@ -49,7 +49,6 @@ in {
       capture = "wlr";
       encoder = "vaapi";
       adapter_name = "/dev/dri/by-path/pci-0000:04:00.0-render";
-      # tailnet counts as wan
       origin_web_ui_allowed = "wan";
       csrf_allowed_origins = "https://donk:47990";
     };

@@ -1,15 +1,36 @@
 # Always-on remote devbox
 {
   inputs,
+  lib,
   pkgs,
   username,
   ...
 }: {
-  services.tailscale = {
+  # Native SSH for Rex, reachable only through WARP
+  services.openssh = {
     enable = true;
-    extraSetFlags = ["--ssh"];
+    startWhenNeeded = true;
+    openFirewall = false;
+    authorizedKeysFiles = lib.mkForce ["%h/.ssh/rex_mesh_authorized_keys"];
+    settings = {
+      AllowUsers = [username];
+      # Rex on iOS requires the non-ETM fallback. Prefer NixOS's defaults.
+      Macs = [
+        "hmac-sha2-512-etm@openssh.com"
+        "hmac-sha2-256-etm@openssh.com"
+        "umac-128-etm@openssh.com"
+        "hmac-sha2-256"
+      ];
+      PermitRootLogin = "no";
+      AuthenticationMethods = "publickey";
+      PubkeyAuthentication = true;
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      AllowAgentForwarding = false;
+      X11Forwarding = false;
+    };
   };
-  networking.firewall.trustedInterfaces = ["tailscale0"];
+  networking.firewall.interfaces.CloudflareWARP.allowedTCPPorts = [22];
 
   # Never sleep
   services.logind.settings.Login = {
@@ -30,6 +51,12 @@
   networking.networkmanager.settings."global-dns-domain-*".servers = "1.1.1.1,1.0.0.1,2606:4700:4700::1111,2606:4700:4700::1001";
   # resolvconf restarts it on every DNS change
   systemd.services.nscd.startLimitIntervalSec = 0;
+  # Agents fill /tmp; ignore directory atime, which any listing refreshes
+  systemd.tmpfiles.rules = [
+    "q /tmp 1777 root root abcmBM:3d"
+    # Claude Code scratchpads
+    "e /tmp/claude-* - - - abcmBM:14d"
+  ];
 
   # Reboot if the kernel hangs
   systemd.settings.Manager = {

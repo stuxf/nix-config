@@ -1,23 +1,23 @@
 {
   "aarch64-darwin": {
-    "version": "26.1209.21055",
+    "version": "26.1215.61830",
     "src": {
-      "url": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.1209.21055.zip",
-      "hash": "sha256-sAzVW0w9iBnsUKXx51u+2KUueRdulufeOy/cCSuRaLo="
+      "url": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.1215.61830.zip",
+      "hash": "sha256-hNjhGm2s4lGOYPA4Rd83+fmYqu82KcUyJklAMwxCUUI="
     }
   },
   "aarch64-linux": {
-    "version": "26.1209.21055",
+    "version": "26.1215.61830",
     "src": {
-      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1209.21055_arm64.deb",
-      "hash": "sha256-7mnZX75pUl67I//LFkz5xXKavX9uyMoJGX1s/dScVfg="
+      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1215.61830_arm64.deb",
+      "hash": "sha256-PBiNFnHU9GJMJW0xBSbsoaWV/PU2IIL0VaQHl5Tp0T4="
     }
   },
   "x86_64-linux": {
-    "version": "26.1209.21055",
+    "version": "26.1215.61830",
     "src": {
-      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1209.21055_amd64.deb",
-      "hash": "sha256-4r8lIpoMEdCgDuDPRr5Z0LGAgubAi2KwUWXyH6/v8BY="
+      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1215.61830_amd64.deb",
+      "hash": "sha256-Dt/4UNqI9ByNST8t111NsMh/lny3oqLFLxtXX/Hs+vw="
     }
   }
 }
